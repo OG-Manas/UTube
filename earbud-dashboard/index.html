@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>boAt Airdopes 141 Elite ANC — Companion</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14161c;
+      --surface-2: #1b1e26;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, rgba(225, 29, 72, 0.12), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px 48px;
+    }
+    .container { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 20px 24px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: 0.5px;
+    }
+    .title h1 { font-size: 19px; font-weight: 700; }
+    .title p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.on { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .battery-row { display: flex; align-items: center; gap: 20px; }
+    .ring {
+      width: 92px; height: 92px; border-radius: 50%;
+      background: conic-gradient(var(--green) var(--pct, 0%), #242834 0);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .ring-inner {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--surface);
+      display: grid; place-items: center; font-size: 20px; font-weight: 700;
+    }
+    .meta-list { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+    .meta-list strong { color: var(--text); font-weight: 600; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.22); background: #232733; }
+    .btn.primary { background: var(--accent); border-color: transparent; }
+    .btn.primary:hover { background: #be123c; }
+    .btn.active { background: var(--accent); border-color: #fb7185; color: #fff; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .profile-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      font-size: 12px; padding: 5px 10px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .eq-sliders { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; }
+    .eq-band { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .eq-band input[type="range"] { accent-color: var(--accent); width: 100%; }
+    .gestures { display: grid; gap: 8px; font-size: 13px; }
+    .gesture-item {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 8px 12px; border-radius: 10px; background: var(--surface-2);
+    }
+    .gesture-item span:first-child { color: var(--muted); }
+    .gesture-item span:last-child { font-weight: 600; text-align: right; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    audio { width: 100%; height: 36px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">boAt</div>
+        <div class="title">
+          <h1>Airdopes 141 Elite ANC</h1>
+          <p>MAC: 24:DF:17:A0:C4:27 • Windows Bluetooth Companion</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Checking...</span></div>
+        <button class="btn" onclick="refreshStatus()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Battery &amp; Connection</h2>
+        <div class="battery-row">
+          <div id="batteryRing" class="ring" style="--pct: 0%">
+            <div id="batteryText" class="ring-inner">--%</div>
+          </div>
+          <div class="meta-list">
+            <div>Device: <strong>Airdopes 141 Elite ANC</strong></div>
+            <div>Active Profiles: <strong id="profileCount">--</strong></div>
+            <div>Last Checked: <strong id="timeText">--</strong></div>
+          </div>
+        </div>
+        <div class="profile-list" id="profilesList"></div>
+      </section>
+
+      <section class="card">
+        <h2>Touch Controls (On-Earbud)</h2>
+        <div class="gestures">
+          <div class="gesture-item"><span>Single Tap (L / R)</span><span>Play / Pause / Answer Call</span></div>
+          <div class="gesture-item"><span>Double Tap (R / L)</span><span>Next / Previous Track</span></div>
+          <div class="gesture-item"><span>Long Press 2s (R)</span><span>Cycle ANC / Ambient / Normal</span></div>
+          <div class="gesture-item"><span>Long Press 2s (L)</span><span>Toggle BEAST™ Mode / Voice Assistant</span></div>
+          <div class="gesture-item"><span>Triple Tap</span><span>Switch EQ / Voice Assistant</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Browser Audio EQ (Play File or Test Tone)</h2>
+      <div class="row-actions">
+        <button class="btn primary" id="toneBtn" onclick="toggleTone()">Play Test Audio</button>
+        <label class="btn" style="display:inline-flex;align-items:center;">
+          Load Audio File
+          <input type="file" accept="audio/*" style="display:none" onchange="loadAudioFile(event)" />
+        </label>
+        <button class="btn active" onclick="selectPreset([5, 3, 0, 2, 4], this)">boAt Signature Sound</button>
+        <button class="btn" onclick="selectPreset([0, 0, 1, 1, 0], this)">Balanced Mode</button>
+        <button class="btn" onclick="selectPreset([6, 4, 0, 1, 2], this)">Extra Bass</button>
+        <button class="btn" onclick="selectPreset([0, 0, 0, 0, 0], this)">Flat</button>
+      </div>
+      <audio id="audioPlayer" controls style="display:none"></audio>
+      <div class="eq-sliders" id="eqContainer"></div>
+      <p class="note">Applies live 5-band Web Audio EQ to any audio file or test tone played in this page.</p>
+    </section>
+  </div>
+
+  <script>
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        document.getElementById('statusDot').classList.toggle('on', Boolean(data.connected));
+        document.getElementById('statusText').textContent = data.connected ? 'Connected (Classic BT)' : 'Disconnected';
+
+        const pct = typeof data.battery === 'number' ? data.battery : 0;
+        document.getElementById('batteryRing').style.setProperty('--pct', pct + '%');
+        document.getElementById('batteryText').textContent = typeof data.battery === 'number' ? pct + '%' : 'N/A';
+        document.getElementById('profileCount').textContent = (data.profiles || []).length;
+        document.getElementById('timeText').textContent = new Date(data.timestamp).toLocaleTimeString();
+
+        const list = document.getElementById('profilesList');
+        list.innerHTML = '';
+        (data.profiles || []).forEach((p) => {
+          const span = document.createElement('span');
+          span.className = 'tag';
+          span.textContent = p.name;
+          list.appendChild(span);
+        });
+      } catch {
+        document.getElementById('statusText').textContent = 'Server error';
+      }
+    }
+
+    const bands = [60, 230, 910, 3600, 14000];
+    let audioCtx = null;
+    let osc = null;
+    let filters = [];
+    let mediaSrc = null;
+
+    function initEqUi() {
+      const container = document.getElementById('eqContainer');
+      bands.forEach((freq, idx) => {
+        const div = document.createElement('div');
+        div.className = 'eq-band';
+        const label = freq >= 1000 ? (freq / 1000) + 'kHz' : freq + 'Hz';
+        div.innerHTML = `
+          <span id="eqVal${idx}">0 dB</span>
+          <input type="range" min="-12" max="12" step="1" value="0" id="eq${idx}" />
+          <span>${label}</span>
+        `;
+        container.appendChild(div);
+        div.querySelector('input').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('eqVal' + idx).textContent = (v > 0 ? '+' : '') + v + ' dB';
+          if (filters[idx]) filters[idx].gain.value = v;
+        });
+      });
+    }
+
+    function applyPreset(vals) {
+      vals.forEach((v, idx) => {
+        const el = document.getElementById('eq' + idx);
+        el.value = v;
+        document.getElementById('eqVal' + idx).textContent = (v > 0 ? '+' : '') + v + ' dB';
+        if (filters[idx]) filters[idx].gain.value = v;
+      });
+    }
+
+    function selectPreset(vals, btn) {
+      document.querySelectorAll('.row-actions .btn').forEach((b) => {
+        if (!b.id) b.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+      applyPreset(vals);
+    }
+
+    function ensureAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+        filters = bands.map((f, idx) => {
+          const bq = audioCtx.createBiquadFilter();
+          bq.type = 'peaking';
+          bq.frequency.value = f;
+          bq.Q.value = 1.2;
+          bq.gain.value = Number(document.getElementById('eq' + idx).value);
+          return bq;
+        });
+        for (let i = 0; i < filters.length - 1; i++) filters[i].connect(filters[i + 1]);
+        filters[filters.length - 1].connect(audioCtx.destination);
+      }
+    }
+
+    function loadAudioFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      ensureAudioGraph();
+      const player = document.getElementById('audioPlayer');
+      player.src = URL.createObjectURL(file);
+      player.style.display = 'block';
+      if (!mediaSrc) {
+        mediaSrc = audioCtx.createMediaElementSource(player);
+        mediaSrc.connect(filters[0]);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      player.play();
+    }
+
+    function toggleTone() {
+      const btn = document.getElementById('toneBtn');
+      if (osc) {
+        osc.stop();
+        osc.disconnect();
+        osc = null;
+        btn.textContent = 'Play Test Audio';
+        return;
+      }
+      ensureAudioGraph();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = 110;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(filters[0]);
+      osc.start();
+      btn.textContent = 'Stop Test Audio';
+    }
+
+    initEqUi();
+    applyPreset([5, 3, 0, 2, 4]);
+    refreshStatus();
+    setInterval(refreshStatus, 8000);
+  </script>
+</body>
+</html>
