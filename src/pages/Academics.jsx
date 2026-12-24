@@ -252,12 +252,12 @@ export default function Academics({
         </p>
       </form>
 
-      {!apiKey ? (
+      {!hasYouTubeAccess(apiKey) ? (
         <div className="py-4 px-4 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
             <KeyRound className="w-4 h-4 text-[var(--accent-editorial)] shrink-0" />
             <span>
-              Add a YouTube Data API v3 key in Settings to search lectures live. Saved lectures remain available below.
+              Set your YouTube Proxy URL (or API key) in Settings to search lectures live. Saved lectures remain available below.
             </span>
           </div>
           <Link

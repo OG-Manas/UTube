@@ -147,13 +147,13 @@ export default function Home({
         />
       </div>
 
-      {/* Quiet API Notice Bar when API key is not configured */}
-      {!apiKey && (
+      {/* Quiet API Notice Bar when neither proxy nor API key is configured */}
+      {!hasYouTubeAccess(apiKey) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-4 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-hairline)]">
           <div className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
             <KeyRound className="w-4 h-4 text-[var(--accent-editorial)] shrink-0" />
             <span>
-              Add a YouTube Data API v3 key in Settings for live discovery, or import any video URL directly.
+              Set your YouTube Proxy URL (or API key) in Settings for live discovery, or import any video URL directly.
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">

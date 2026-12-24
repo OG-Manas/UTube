@@ -255,16 +255,16 @@ export default function Explore({
         </div>
       </div>
 
-      {/* API Key Missing Screen */}
-      {!apiKey ? (
+      {/* API / Proxy Missing Screen */}
+      {!hasYouTubeAccess(apiKey) ? (
         <div className="py-12 px-6 border-b border-[var(--border-hairline)] text-center max-w-xl mx-auto space-y-3">
           <KeyRound className="w-6 h-6 text-[var(--accent-editorial)] mx-auto" />
           <h2 className="font-editorial text-xl text-[var(--text-primary)]">
-            YouTube API Key Not Configured
+            YouTube Discovery Not Configured
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
             UTube uses the official YouTube Data API v3 for live search and never displays
-            synthetic results. Configure your API key in Settings, or import any video URL manually.
+            synthetic results. Configure your Backend Proxy URL (or API key) in Settings, or import any video URL manually.
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <Link
