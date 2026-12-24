@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: utube-proxy
+    runtime: node
+    plan: free
+    buildCommand: "echo ready"
+    startCommand: "npm run proxy"
+    healthCheckPath: /health
+    envVars:
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: "*"
