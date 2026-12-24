@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Plus, Settings, Play, Sun, Moon, Download } from 'lucide-react';
+import { Menu, Plus, Settings, Play, Sun, Moon, Snowflake, Download } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchBar from './SearchBar';
 
@@ -104,11 +104,29 @@ export default function Header({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={
+              theme === 'dark'
+                ? 'Switch to light mode'
+                : theme === 'light'
+                  ? 'Switch to Christmas theme'
+                  : 'Switch to dark mode'
+            }
+            title={
+              theme === 'dark'
+                ? 'Switch to light mode'
+                : theme === 'light'
+                  ? 'Switch to Christmas theme'
+                  : 'Switch to dark mode'
+            }
             className="p-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            {theme === 'dark' ? (
+              <Sun className="w-3.5 h-3.5" />
+            ) : theme === 'light' ? (
+              <Snowflake className="w-3.5 h-3.5" />
+            ) : (
+              <Moon className="w-3.5 h-3.5" />
+            )}
           </button>
         )}
 

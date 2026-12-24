@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Sun,
   Moon,
+  Snowflake,
   Copy,
 } from 'lucide-react';
 import { storage } from '../services/storage';
@@ -134,15 +135,17 @@ export default function Settings({
         <div className="flex items-center gap-2 text-[var(--text-primary)] font-editorial text-xl font-medium">
           {settings.theme === 'light' ? (
             <Sun className="w-4.5 h-4.5 text-[var(--accent-editorial)]" />
+          ) : settings.theme === 'christmas' ? (
+            <Snowflake className="w-4.5 h-4.5 text-[var(--accent-editorial)]" />
           ) : (
             <Moon className="w-4.5 h-4.5 text-[var(--accent-editorial)]" />
           )}
           Appearance
         </div>
         <p className="text-xs text-[var(--text-secondary)]">
-          Choose between Obsidian Dark and Archival Light paper themes.
+          Choose between Obsidian Dark, Archival Light, or festive Christmas Pine &amp; Gold.
         </p>
-        <div className="flex items-center gap-2.5 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <button
             type="button"
             onClick={() => {
@@ -150,7 +153,7 @@ export default function Settings({
               showToast('Dark mode enabled.');
             }}
             className={`px-4 py-2 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
-              settings.theme !== 'light'
+              settings.theme !== 'light' && settings.theme !== 'christmas'
                 ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
                 : 'border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
@@ -172,6 +175,21 @@ export default function Settings({
           >
             <Sun className="w-3.5 h-3.5" />
             Light Mode
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSettings((prev) => ({ ...prev, theme: 'christmas' }));
+              showToast('Christmas theme enabled! Merry Christmas.');
+            }}
+            className={`px-4 py-2 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
+              settings.theme === 'christmas'
+                ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                : 'border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Snowflake className="w-3.5 h-3.5" />
+            Christmas
           </button>
         </div>
 

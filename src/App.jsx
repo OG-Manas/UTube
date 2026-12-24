@@ -54,18 +54,23 @@ export default function App() {
     reloadFromStorage,
   } = useVideos();
 
-  const theme = settings.theme === 'light' ? 'light' : 'dark';
+  const theme = ['light', 'christmas'].includes(settings.theme) ? settings.theme : 'dark';
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('dark', 'light');
+    root.classList.remove('dark', 'light', 'christmas');
     root.classList.add(theme);
   }, [theme]);
 
   const handleToggleTheme = () => {
     setSettings((prev) => ({
       ...prev,
-      theme: prev.theme === 'light' ? 'dark' : 'light',
+      theme:
+        prev.theme === 'dark'
+          ? 'light'
+          : prev.theme === 'light'
+            ? 'christmas'
+            : 'dark',
     }));
   };
 

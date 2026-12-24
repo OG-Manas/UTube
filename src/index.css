@@ -46,6 +46,34 @@
     color-scheme: light;
   }
 
+  html.christmas {
+    --surface-ground: #0a1410;
+    --surface-elevated: #11211a;
+    --surface-subtle: #182f25;
+    --border-hairline: rgba(244, 213, 141, 0.14);
+    --border-strong: rgba(244, 213, 141, 0.28);
+    --text-primary: #f6f2ea;
+    --text-secondary: #b5c4bc;
+    --text-muted: #768d81;
+    --accent-editorial: #f2c96b;
+    --accent-contrast: #0a1410;
+    --invert-bg: #c93b42;
+    --invert-fg: #fff9f2;
+    --hover-wash: rgba(242, 201, 107, 0.08);
+    --active-wash: rgba(201, 59, 66, 0.2);
+    --thumb-ring: rgba(242, 201, 107, 0.22);
+
+    color-scheme: dark;
+  }
+
+  html.christmas body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(201, 59, 66, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 4%, rgba(242, 201, 107, 0.13), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(45, 114, 83, 0.18), transparent 45%);
+    background-attachment: fixed;
+  }
+
   body {
     margin: 0;
     background-color: var(--surface-ground);
