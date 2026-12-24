@@ -1,6 +1,19 @@
 import { categoriseVideo } from '../utils/categoriseVideo';
+import { storage } from './storage';
 
 const YT_API_BASE = 'https://www.googleapis.com/youtube/v3';
+
+export function getConfiguredProxyUrl(explicitProxyUrl = '') {
+  const fromArg = (explicitProxyUrl || '').trim();
+  const fromEnv = (import.meta?.env?.VITE_YOUTUBE_PROXY_URL || '').trim();
+  const fromSettings = (storage.getSettings()?.youtubeProxyUrl || '').trim();
+  const raw = fromArg || fromSettings || fromEnv;
+  return raw.replace(/\/+$/, '');
+}
+
+export function hasYouTubeAccess(apiKey = '', proxyUrl = '') {
+  return Boolean((apiKey || '').trim() || getConfiguredProxyUrl(proxyUrl));
+}
 const SEARCH_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const SEARCH_CACHE_PREFIX = 'utube_yt_cache_v2:';
 const memorySearchCache = new Map();
@@ -127,6 +140,7 @@ function isAllowedVideoLanguage(snippet = {}, videoLanguage = 'both') {
  */
 export async function searchYouTubeVideos({
   apiKey,
+  proxyUrl = '',
   query,
   maxResults = 50,
   order = 'relevance',
@@ -135,9 +149,11 @@ export async function searchYouTubeVideos({
   videoLanguage = 'both', // 'both' | 'en' | 'hi'
   forceRefresh = false,
 }) {
-  if (!apiKey) {
+  const effectiveProxy = getConfiguredProxyUrl(proxyUrl);
+  if (!effectiveProxy && !apiKey) {
     throw new Error('NO_API_KEY');
   }
+  const apiBase = effectiveProxy || YT_API_BASE;
 
   const cacheKey = `${query}|${maxResults}|${order}|${videoDuration}|${videoLanguage}|${pageToken}`;
   if (!forceRefresh) {
@@ -152,8 +168,10 @@ export async function searchYouTubeVideos({
     maxResults: String(maxResults),
     order,
     videoEmbeddable: 'true',
-    key: apiKey,
   });
+  if (!effectiveProxy && apiKey) {
+    params.set('key', apiKey);
+  }
 
   if (videoLanguage === 'en') {
     params.set('relevanceLanguage', 'en');
@@ -167,7 +185,7 @@ export async function searchYouTubeVideos({
   if (pageToken) params.set('pageToken', pageToken);
   if (videoDuration && videoDuration !== 'any') params.set('videoDuration', videoDuration);
 
-  const searchRes = await fetch(`${YT_API_BASE}/search?${params.toString()}`);
+  const searchRes = await fetch(`${apiBase}/search?${params.toString()}`);
   const searchData = await searchRes.json();
 
   if (!searchRes.ok) {
@@ -184,9 +202,11 @@ export async function searchYouTubeVideos({
     const detailsParams = new URLSearchParams({
       part: 'contentDetails,snippet',
       id: videoIds.join(','),
-      key: apiKey,
     });
-    const detailsRes = await fetch(`${YT_API_BASE}/videos?${detailsParams.toString()}`);
+    if (!effectiveProxy && apiKey) {
+      detailsParams.set('key', apiKey);
+    }
+    const detailsRes = await fetch(`${apiBase}/videos?${detailsParams.toString()}`);
     if (detailsRes.ok) {
       const detailsData = await detailsRes.json();
       for (const d of detailsData.items || []) {
@@ -247,20 +267,24 @@ export async function searchYouTubeVideos({
  * Fetch metadata for a single YouTube video URL using Data API v3 (if key provided)
  * or official YouTube oEmbed endpoint (no API key required).
  */
-export async function fetchVideoMetadataByUrl(urlOrId, apiKey = '') {
+export async function fetchVideoMetadataByUrl(urlOrId, apiKey = '', proxyUrl = '') {
   const videoId = parseYouTubeVideoId(urlOrId);
   if (!videoId) {
     throw new Error('Could not find a valid YouTube video ID in that URL.');
   }
 
-  // 1. Prefer official YouTube Data API v3 when key is available
-  if (apiKey) {
+  const effectiveProxy = getConfiguredProxyUrl(proxyUrl);
+  // 1. Prefer official YouTube Data API v3 when proxy or key is available
+  if (effectiveProxy || apiKey) {
     const params = new URLSearchParams({
       part: 'snippet,contentDetails',
       id: videoId,
-      key: apiKey,
     });
-    const res = await fetch(`${YT_API_BASE}/videos?${params.toString()}`);
+    if (!effectiveProxy && apiKey) {
+      params.set('key', apiKey);
+    }
+    const apiBase = effectiveProxy || YT_API_BASE;
+    const res = await fetch(`${apiBase}/videos?${params.toString()}`);
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data?.error?.message || 'YouTube API request failed.');

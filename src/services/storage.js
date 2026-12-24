@@ -9,6 +9,7 @@ const KEYS = {
 
 export const DEFAULT_SETTINGS = {
   youtubeApiKey: '',
+  youtubeProxyUrl: '',
   theme: 'dark', // 'dark' | 'light'
   videoLanguage: 'both', // 'both' (Hindi & English) | 'en' | 'hi'
   playerMode: 'hybrid', // 'hybrid' | 'vidstack'

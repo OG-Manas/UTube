@@ -14,7 +14,7 @@ import {
 import CategoryBar from '../components/CategoryBar';
 import VideoGrid from '../components/VideoGrid';
 import PlaylistCard from '../components/PlaylistCard';
-import { searchYouTubeVideos } from '../services/youtube';
+import { hasYouTubeAccess, searchYouTubeVideos } from '../services/youtube';
 
 export default function Home({
   videos,
@@ -72,7 +72,7 @@ export default function Home({
 
   const fetchRecs = useCallback(
     async (forceRefresh = false) => {
-      if (!apiKey) {
+      if (!hasYouTubeAccess(apiKey)) {
         setRecommended([]);
         return;
       }

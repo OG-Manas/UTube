@@ -36,6 +36,7 @@ export default function Settings({
   onReloadFromStorage,
 }) {
   const [apiKeyInput, setApiKeyInput] = useState(settings.youtubeApiKey || '');
+  const [proxyUrlInput, setProxyUrlInput] = useState(settings.youtubeProxyUrl || '');
   const [showApiKey, setShowApiKey] = useState(false);
   const [savedBanner, setSavedBanner] = useState('');
 
@@ -50,7 +51,11 @@ export default function Settings({
 
   const handleSaveApiKey = (e) => {
     e.preventDefault();
-    setSettings((prev) => ({ ...prev, youtubeApiKey: apiKeyInput.trim() }));
+    setSettings((prev) => ({
+      ...prev,
+      youtubeApiKey: apiKeyInput.trim(),
+      youtubeProxyUrl: proxyUrlInput.trim(),
+    }));
     showToast('YouTube API settings saved locally.');
   };
 
@@ -212,10 +217,19 @@ export default function Settings({
           YouTube Data API v3
         </div>
         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Your API key is stored exclusively in your browser&apos;s <code>localStorage</code> and
-          is never transmitted anywhere except official Google/YouTube API endpoints.
+          For commercial/store builds, point to your backend proxy (<code>npm run proxy</code>) so
+          no API key is stored in the app. For personal local use, you can paste a key into browser{' '}
+          <code>localStorage</code>.
         </p>
-        <form onSubmit={handleSaveApiKey} className="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <form onSubmit={handleSaveApiKey} className="space-y-2.5 pt-1">
+          <input
+            type="url"
+            value={proxyUrlInput}
+            onChange={(e) => setProxyUrlInput(e.target.value)}
+            placeholder="Backend Proxy URL (e.g. https://api.yourdomain.com/api/youtube)"
+            className="w-full bg-[var(--surface-elevated)] border border-[var(--border-hairline)] focus:border-[var(--accent-editorial)] rounded-lg px-3.5 py-2 text-xs sm:text-sm text-[var(--text-primary)] outline-none"
+          />
+          <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1 flex items-center">
             <input
               type={showApiKey ? 'text' : 'password'}
@@ -252,8 +266,9 @@ export default function Settings({
             type="submit"
             className="px-4 py-2 rounded-lg bg-[var(--invert-bg)] hover:opacity-90 text-xs sm:text-sm font-medium text-[var(--invert-fg)] cursor-pointer"
           >
-            Save Key
+            Save Settings
           </button>
+          </div>
         </form>
       </section>
 

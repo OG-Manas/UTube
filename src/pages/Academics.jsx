@@ -14,7 +14,7 @@ import {
   ACADEMIC_SUBJECTS,
   DIFFICULTY_LEVELS,
 } from '../data/categories';
-import { searchYouTubeVideos } from '../services/youtube';
+import { hasYouTubeAccess, searchYouTubeVideos } from '../services/youtube';
 import VideoGrid from '../components/VideoGrid';
 
 const LECTURE_TYPES = [
@@ -66,7 +66,7 @@ export default function Academics({
 
   const handleDiscoverLectures = async (e) => {
     e.preventDefault();
-    if (!apiKey) return;
+    if (!hasYouTubeAccess(apiKey)) return;
     setLoading(true);
     setError('');
 

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import CategoryBar from '../components/CategoryBar';
 import VideoGrid from '../components/VideoGrid';
-import { searchYouTubeVideos } from '../services/youtube';
+import { hasYouTubeAccess, searchYouTubeVideos } from '../services/youtube';
 
 export default function Explore({
   categories,
@@ -55,7 +55,7 @@ export default function Explore({
 
   const runSearch = useCallback(
     async (pageToken = '', forceRefresh = false) => {
-      if (!apiKey) return;
+      if (!hasYouTubeAccess(apiKey)) return;
       setLoading(true);
       setError('');
 
@@ -98,7 +98,7 @@ export default function Explore({
   );
 
   useEffect(() => {
-    if (apiKey) {
+    if (hasYouTubeAccess(apiKey)) {
       runSearch('');
     }
   }, [apiKey, selectedCategory, selectedSubcategory, order, duration, langFilter]);
