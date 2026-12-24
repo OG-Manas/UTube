@@ -35,6 +35,7 @@ export default function Settings({
   onResetCategories,
   onReloadFromStorage,
 }) {
+  const isProxyManaged = Boolean((import.meta?.env?.VITE_YOUTUBE_PROXY_URL || '').trim());
   const [apiKeyInput, setApiKeyInput] = useState(settings.youtubeApiKey || '');
   const [proxyUrlInput, setProxyUrlInput] = useState(settings.youtubeProxyUrl || '');
   const [showApiKey, setShowApiKey] = useState(false);
@@ -114,7 +115,9 @@ export default function Settings({
             Settings & Personalisation
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-            Configure your YouTube API key, interests, academic profile, and local backups.
+            {isProxyManaged
+              ? 'Configure your appearance, interests, academic profile, and local backups.'
+              : 'Configure your YouTube API key, interests, academic profile, and local backups.'}
           </p>
         </div>
 
@@ -210,7 +213,8 @@ export default function Settings({
         </div>
       </section>
 
-      {/* 1. YouTube Data API v3 */}
+      {/* 1. YouTube Data API v3 (hidden in proxy-managed production builds) */}
+      {!isProxyManaged && (
       <section className="space-y-3 pb-8 border-b border-[var(--border-hairline)]">
         <div className="flex items-center gap-2 text-[var(--text-primary)] font-editorial text-xl font-medium">
           <KeyRound className="w-4.5 h-4.5 text-[var(--accent-editorial)]" />
@@ -271,6 +275,7 @@ export default function Settings({
           </div>
         </form>
       </section>
+      )}
 
       {/* 2. Manage Interests & Categories */}
       <section className="space-y-4 pb-8 border-b border-[var(--border-hairline)]">
