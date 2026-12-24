@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { storage } from '../services/storage';
-
-const resolveVideoId = (video) => video?.videoId || video?.id || '';
+import { resolveVideoId } from '../services/youtube';
 
 export function useVideos() {
   const [videos, setVideos] = useState(() => storage.getVideos());

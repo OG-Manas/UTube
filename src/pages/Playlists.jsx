@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, ArrowLeft, Trash2 } from 'lucide-react';
 import PlaylistCard from '../components/PlaylistCard';
@@ -24,12 +24,8 @@ export default function Playlists({
   const [newName, setNewName] = useState('');
   const [newDesc, setNewDesc] = useState('');
 
-  useEffect(() => {
-    const id = searchParams.get('id');
-    if (id) setSelectedId(id);
-  }, [searchParams]);
-
-  const activePlaylist = playlists.find((p) => p.id === selectedId);
+  const effectiveSelectedId = searchParams.get('id') || selectedId;
+  const activePlaylist = playlists.find((p) => p.id === effectiveSelectedId);
 
   const handleCreate = (e) => {
     e.preventDefault();

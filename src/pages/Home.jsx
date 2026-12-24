@@ -112,7 +112,10 @@ export default function Home({
   );
 
   useEffect(() => {
-    fetchRecs(false);
+    const id = requestAnimationFrame(() => {
+      fetchRecs(false);
+    });
+    return () => cancelAnimationFrame(id);
   }, [fetchRecs]);
 
   const videoCardProps = {

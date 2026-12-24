@@ -93,8 +93,10 @@ export function formatIsoDuration(iso = '') {
   return `${minutes}:${pad(seconds)}`;
 }
 
+export const resolveVideoId = (video) => video?.videoId || video?.id || '';
+
 const OTHER_SCRIPT_REGEX =
-  /[\u0400-\u04FF\u0600-\u06FF\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+  /[\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Thai}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\p{Script=Hangul}]/u;
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
 const REGIONAL_CUE_REGEX =
   /\b(malayalam|tamil|telugu|kannada|bengali|marathi|gujarati|punjabi|odia|assamese|kerala|xylem|sslc|plus\s*one|plus\s*two|samacheer|tnpsc|eamcet|kseeb|mht[\s-]*cet)\b/i;

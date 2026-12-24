@@ -44,12 +44,15 @@ export default function Explore({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const urlCat = searchParams.get('category');
-    const urlQ = searchParams.get('q');
+  const urlCat = searchParams.get('category');
+  const urlQ = searchParams.get('q');
+  const [prevUrlParams, setPrevUrlParams] = useState(`${urlCat || ''}|${urlQ || ''}`);
+  const currentUrlParams = `${urlCat || ''}|${urlQ || ''}`;
+  if (currentUrlParams !== prevUrlParams) {
+    setPrevUrlParams(currentUrlParams);
     if (urlCat) setSelectedCategory(urlCat);
     if (urlQ !== null) setCustomQuery(urlQ);
-  }, [searchParams]);
+  }
 
   const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
 
@@ -98,10 +101,12 @@ export default function Explore({
   );
 
   useEffect(() => {
-    if (hasYouTubeAccess(apiKey)) {
+    if (!hasYouTubeAccess(apiKey)) return;
+    const id = requestAnimationFrame(() => {
       runSearch('');
-    }
-  }, [apiKey, selectedCategory, selectedSubcategory, order, duration, langFilter]);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [apiKey, runSearch]);
 
   const handleCategorySelect = (catId) => {
     setSelectedCategory(catId);

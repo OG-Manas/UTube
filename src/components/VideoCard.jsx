@@ -12,6 +12,8 @@ import {
   FileText,
 } from 'lucide-react';
 
+import { resolveVideoId } from '../services/youtube';
+
 export default function VideoCard({
   video,
   categories = [],
@@ -92,7 +94,11 @@ export default function VideoCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            isSaved ? onRemove?.(video.videoId || video.id) : onSave?.(video);
+            if (isSaved) {
+              onRemove?.(resolveVideoId(video));
+            } else {
+              onSave?.(video);
+            }
           }}
           title={isSaved ? 'Remove from library' : 'Save to library'}
           className={`absolute top-2 right-2 p-1.5 rounded-md backdrop-blur-xs transition-all cursor-pointer ${

@@ -74,15 +74,24 @@ export default function VideoPlayer({
   const vidstackRef = useRef(null);
 
   const videoId = video?.videoId || video?.id;
+  const [prevVideoId, setPrevVideoId] = useState(videoId);
   const [notes, setNotes] = useState(video?.notes || '');
   const [notesSavedToast, setNotesSavedToast] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState('');
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const latestVideoRef = useRef(video);
+  const latestOnToggleWatchedRef = useRef(onToggleWatched);
+
+  if (videoId !== prevVideoId) {
+    setPrevVideoId(videoId);
+    setNotes(video?.notes || '');
+  }
 
   useEffect(() => {
-    setNotes(video?.notes || '');
-  }, [videoId, video?.notes]);
+    latestVideoRef.current = video;
+    latestOnToggleWatchedRef.current = onToggleWatched;
+  }, [video, onToggleWatched]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -124,8 +133,9 @@ export default function VideoPlayer({
             }
           },
           onStateChange: (event) => {
-            if (event.data === 0 && !video?.watched && onToggleWatched) {
-              onToggleWatched(video);
+            const currentVideo = latestVideoRef.current;
+            if (event.data === 0 && !currentVideo?.watched && latestOnToggleWatchedRef.current) {
+              latestOnToggleWatchedRef.current(currentVideo);
             }
           },
         },
