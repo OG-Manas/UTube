@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { storage } from '../services/storage';
 
+const resolveVideoId = (video) => video?.videoId || video?.id || '';
+
 export function useVideos() {
   const [videos, setVideos] = useState(() => storage.getVideos());
   const [playlists, setPlaylists] = useState(() => storage.getPlaylists());
@@ -19,17 +21,18 @@ export function useVideos() {
   }, [settings]);
 
   const savedIds = useMemo(
-    () => new Set(videos.map((v) => v.videoId || v.id)),
+    () => new Set(videos.map(resolveVideoId)),
     [videos]
   );
 
   const saveVideo = useCallback((video, overrides = {}) => {
-    const videoId = video.videoId || video.id;
+    const videoId = resolveVideoId(video);
+    if (!videoId) return;
     setVideos((prev) => {
-      const existing = prev.find((v) => (v.videoId || v.id) === videoId);
+      const existing = prev.find((v) => resolveVideoId(v) === videoId);
       if (existing) {
         return prev.map((v) =>
-          (v.videoId || v.id) === videoId ? { ...v, ...overrides } : v
+          resolveVideoId(v) === videoId ? { ...v, ...overrides } : v
         );
       }
       const newEntry = {
@@ -49,7 +52,7 @@ export function useVideos() {
   }, []);
 
   const removeVideo = useCallback((videoId) => {
-    setVideos((prev) => prev.filter((v) => (v.videoId || v.id) !== videoId));
+    setVideos((prev) => prev.filter((v) => resolveVideoId(v) !== videoId));
     setPlaylists((prev) =>
       prev.map((pl) => ({
         ...pl,
@@ -60,14 +63,14 @@ export function useVideos() {
 
   const updateVideo = useCallback((videoId, patch) => {
     setVideos((prev) =>
-      prev.map((v) => ((v.videoId || v.id) === videoId ? { ...v, ...patch } : v))
+      prev.map((v) => (resolveVideoId(v) === videoId ? { ...v, ...patch } : v))
     );
   }, []);
 
   const toggleWatchLater = useCallback(
     (video) => {
-      const videoId = video.videoId || video.id;
-      const existing = videos.find((v) => (v.videoId || v.id) === videoId);
+      const videoId = resolveVideoId(video);
+      const existing = videos.find((v) => resolveVideoId(v) === videoId);
       if (!existing) {
         saveVideo(video, { isWatchLater: true });
       } else {
@@ -79,8 +82,8 @@ export function useVideos() {
 
   const toggleFavourite = useCallback(
     (video) => {
-      const videoId = video.videoId || video.id;
-      const existing = videos.find((v) => (v.videoId || v.id) === videoId);
+      const videoId = resolveVideoId(video);
+      const existing = videos.find((v) => resolveVideoId(v) === videoId);
       if (!existing) {
         saveVideo(video, { isFavourite: true });
       } else {
@@ -92,14 +95,15 @@ export function useVideos() {
 
   const toggleWatched = useCallback(
     (video) => {
-      const videoId = video.videoId || video.id;
-      const existing = videos.find((v) => (v.videoId || v.id) === videoId);
+      const videoId = resolveVideoId(video);
+      const existing = videos.find((v) => resolveVideoId(v) === videoId);
       if (!existing) {
         saveVideo(video, { watched: true, lastWatchedAt: new Date().toISOString() });
       } else {
+        const nextWatched = !existing.watched;
         updateVideo(videoId, {
-          watched: !existing.watched,
-          lastWatchedAt: new Date().toISOString(),
+          watched: nextWatched,
+          ...(nextWatched ? { lastWatchedAt: new Date().toISOString() } : {}),
         });
       }
     },
@@ -108,13 +112,17 @@ export function useVideos() {
 
   const markRecentlyWatched = useCallback(
     (video) => {
-      const videoId = video.videoId || video.id;
-      const existing = videos.find((v) => (v.videoId || v.id) === videoId);
+      const videoId = resolveVideoId(video);
+      if (!videoId) return;
+      const now = new Date().toISOString();
+      const existing = videos.find((v) => resolveVideoId(v) === videoId);
       if (existing) {
-        updateVideo(videoId, { lastWatchedAt: new Date().toISOString() });
+        updateVideo(videoId, { watched: true, lastWatchedAt: now });
+      } else {
+        saveVideo(video, { watched: true, lastWatchedAt: now });
       }
     },
-    [videos, updateVideo]
+    [videos, saveVideo, updateVideo]
   );
 
   const createPlaylist = useCallback((name, description = '') => {
